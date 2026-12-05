@@ -1,54 +1,92 @@
-# Lead Office: a live 3D showcase of an autonomous AI lead-gen team
+#  AI Lead-Gen Virtual Office (3D Showcase)
 
-React + Vite + TypeScript + react-three-fiber. Four AI agents walk a low-poly office and run a full
-lead-gen pipeline (scrape, qualify, outreach, book) while a glass HUD shows the KPIs ticking up.
+An interactive, low-poly 3D web application inspired by **SkyOffice** and cozy indie game aesthetics. Built for AI automation agencies and B2B builders, this project replaces static pitch decks with a live, bustling virtual office where autonomous AI agents execute an end-to-end lead generation pipeline in real time.
 
-```bash
+---
+
+## ✨ Features
+
+- **Isometric 3D Office Diorama:** Orbitable and zoomable low-poly workspace featuring server racks, workstation pods, a coffee station, potted plants, and a live wall-mounted pipeline & revenue board.
+- **4 Autonomous AI Agents:**
+  - **Scout (Cyan)** — Scrapes raw B2B company data and buying signals from the Server Rack Terminal and delivers batches to Nova.
+  - **Nova (Violet)** — Verifies work emails, scores Ideal Customer Profile (ICP) fit, and hands off qualified leads.
+  - **Blaze (Amber)** — Writes hyper-personalized cold emails/DMs, takes occasional espresso breaks, and launches multi-channel sequences.
+  - **Ace (Emerald)** — Triages positive replies, handles objections, and books discovery calls on the calendar board.
+- **Interactive Client HUD:**
+  - **Live KPI Ticker:** Real-time metrics for *Leads Scraped*, *ICP Qualified*, *Emails Sent*, *Meetings Booked*, and *Est. Pipeline Value*.
+  - **Control Dock:** Playback speed controls (`1x Live`, `3x Fast-Forward`, `Pause`), niche switcher (`B2B SaaS`, `Real Estate`, `Marketing Agencies`, `Medical Clinics`), and a **⚡ Simulate Lead Surge** trigger for live sales demos.
+  - **Agent Inspector Drawer:** Click any 3D agent to focus the camera and inspect live terminal logs, tasks, and efficiency metrics.
+  - **Collapsible Activity Feed:** Real-time timestamped log of pipeline actions.
+- **Swappable 3D Assets (`AssetWrapper`):** Clean procedural low-poly meshes out of the box, structured so you can easily drop in custom `.glb` / `.gltf` models (e.g., KayKit or Kenney packs).
+- **Automation-Ready Engine:** Central `SimEngine` state store designed to ingest real webhook/Realtime events from **n8n**, Make, or Supabase.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework:** React + TypeScript + Vite
+- **3D Rendering:** Three.js, `@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`
+- **Styling & Icons:** Tailwind CSS, `lucide-react`
+
+---
+
+## 📁 Project Structure
+
+```text
+src/
+├── components/
+│   ├── scene/          # 3D office environment, camera rig, lighting, data packets, AssetWrapper
+│   ├── agents/         # AI worker meshes, animations, waypoint navigation, 3D speech bubbles
+│   └── ui/             # Glassmorphic HUD (KPI bar, control dock, inspector drawer, activity feed)
+├── data/
+│   └── simulation.ts   # Agent definitions, station coordinates, niche datasets, pathfinding
+├── hooks/
+│   └── useLeadSimulation.ts  # Core SimEngine state store and tick loop
+└── App.tsx             # Canvas setup and UI overlay composition
+```
+
+## 🏗️ Getting Started
+
+Prerequisites:
+- Node.js (v18+ recommended)
+- npm or pnpm
+
+Installation
+# 1. Clone the repository
+```
+git clone [https://github.com/](https://github.com/)<your-username>/<your-repo-name>.git
+cd <your-repo-name>
+```
+# 2. Install dependencies
+```
 npm install
-npm run dev      # http://localhost:5173
-npm run build
 ```
 
-## File tree
-
+# 3. Start the development server
 ```
-├─ index.html
-├─ package.json / tsconfig.json / vite.config.ts / tailwind.config.js / postcss.config.js
-├─ public/models/{characters,furniture}/     <- put .glb files here
-└─ src/
-   ├─ main.tsx, App.tsx, index.css
-   ├─ data/
-   │  ├─ simulation.ts       agents, stations, waypoint graph + pathfinding, niches, scripted routes, bubbles
-   │  └─ assets.ts           model URL map (the swap point for KayKit / Kenney .glb files)
-   ├─ hooks/
-   │  └─ useLeadSimulation.ts   simulation engine (movement, events, KPIs, surge) + React hook
-   └─ components/
-      ├─ scene/   OfficeScene, Office, Furniture, AssetWrapper, CameraRig, DataPackets
-      ├─ agents/  Agent, CharacterAsset, LowPolyBot
-      └─ ui/      TopKpiBar, ControlDock, AgentInspector, ActivityFeed, SurgeBanner, BrandChip, AnimatedNumber
+npm run dev
 ```
 
-## Swapping in itch.io models (KayKit / Kenney)
+Open http://localhost:5173 in your browser to explore the 3D office.
 
-1. Copy the `.glb` into `public/models/characters/` or `public/models/furniture/`.
-2. Open `src/data/assets.ts` and set the URL, for example:
-   ```ts
-   export const CHARACTER_MODELS = { scout: '/models/characters/Mage.glb', nova: undefined, ... };
-   export const FURNITURE_MODELS = { desk: '/models/furniture/desk.glb', ... };
-   ```
-3. Characters: animation clips are matched by name (`walk`, `idle`, `interact`, `cheer`...). Adjust the
-   regexes in `CLIP_MATCH` in `components/agents/CharacterAsset.tsx` if your pack names clips differently.
-4. If a model is too big, small or faces the wrong way, change `CHARACTER_TUNING` / `FURNITURE_TUNING`.
-5. A missing or broken file automatically falls back to the built-in low-poly mesh.
+## Customizing 3D Models (.glb / .gltf)
 
-Furniture models replace the whole piece (a `desk` model replaces the desk body; monitors are separate
-slots). Model origin should sit at floor level, centered.
+To replace the default low-poly procedural characters or props with custom models (such as KayKit or Kenney asset packs):
 
-## Things you will likely edit
+1. Place your .glb files inside public/models/ (e.g., public/models/scout.glb).
+2. Pass the modelUrl prop to the AssetWrapper component in your scene/agent files:
+```tsx
+<AssetWrapper modelUrl="/models/scout.glb" scale="{1}"/>
+```
 
-- `NICHES` in `simulation.ts`: copy, companies, deal sizes per market.
-- `SCRIPTS` in `simulation.ts`: each agent's route, durations and speech bubbles.
-- `SEED_KPIS` and `PIPELINE_WEIGHT`: starting numbers and how pipeline value is estimated
-  (monthly deal x 12 x 0.25 per booked meeting).
-- `FONT_URL` in `assets.ts`: the in-world screen text downloads a default font from a CDN. Set a local
-  font in `public/fonts/` for fully offline demos.
+## Connecting to n8n (Optional Live Mode)
+
+The simulation engine (src/hooks/useLeadSimulation.ts) can be wired to real automation workflows using n8n + Supabase Realtime (or WebSockets):
+
+1. Create an office_events table in Supabase with Realtime enabled.
+2. Add a Supabase / HTTP Request node at the end of your n8n workflow steps (scrape, qualify, send, book).
+3. Subscribe to INSERT events in your React app and forward payloads to the simulation engine to animate agents and update KPIs live.
+
+## License
+
+MIT License — feel free to use and adapt for client demos, agency portfolios, or internal automation dashboards.
