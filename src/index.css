@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; margin: 0; }
+body { overflow: hidden; background: #a9d1e4; -webkit-font-smoothing: antialiased; }
+canvas { display: block; touch-action: none; }
+
+@layer components {
+  .glass {
+    @apply border border-white/15 bg-[#121a2e]/60 shadow-[0_10px_34px_rgba(10,16,40,0.35)] backdrop-blur-xl;
+  }
+  .btn-seg {
+    @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-white/70 transition-colors
+      hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/70;
+  }
+  .btn-seg[aria-pressed='true'] { @apply bg-white/90 text-slate-900 hover:bg-white; }
+}
+
+.scroll-thin::-webkit-scrollbar { width: 6px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(255,255,255,.25); border-radius: 6px; }
+
+@keyframes caret { 50% { opacity: 0; } }
+.caret { animation: caret 1s steps(1) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
