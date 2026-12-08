@@ -86,3 +86,5 @@ The simulation engine (src/hooks/useLeadSimulation.ts) can be wired to real auto
 1. Create an office_events table in Supabase with Realtime enabled.
 2. Add a Supabase / HTTP Request node at the end of your n8n workflow steps (scrape, qualify, send, book).
 3. Subscribe to INSERT events in your React app and forward payloads to the simulation engine to animate agents and update KPIs live.
+
+Currently in progress.
